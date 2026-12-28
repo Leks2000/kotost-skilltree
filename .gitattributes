@@ -1,0 +1,5 @@
+sdk/** -text
+tests/*.rs text eol=lf
+tests/*.py text eol=lf
+docs/*.png binary
+README.md text eol=lf

@@ -1,0 +1,599 @@
+id = "kotost_skilltree"
+name = "Kotost Skill Tree"
+version = "0.7.2"
+description = "748 passive nodes, 10 professions, 20 specializations, route tracking, sockets and gem bonuses. Press O or enter /skilltree."
+authors = ["Kotost Games", "Daripher (Passive Skill Tree)"]
+api = "0.2"
+side = "both"
+capabilities = ["registries"]
+
+[native]
+game = "26.3"
+horizon = "0a875da91dbb0fdcb7ba8c42c11341aa229af51a"
+mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"
+
+[[native.module]]
+id = "kst_tree_data"
+file = "crates/horizon-client/src/game.rs"
+name = "kst_tree_data"
+source = "src/kst_tree_data.rs"
+visibility = "pub(crate)"
+
+[[native.module]]
+id = "kst_gems_data"
+file = "crates/horizon-client/src/game.rs"
+name = "kst_gems_data"
+source = "src/kst_gems_data.rs"
+visibility = "pub(crate)"
+
+[[native.module]]
+id = "kst_atlas_data"
+file = "crates/horizon-client/src/game.rs"
+name = "kst_atlas_data"
+source = "src/kst_atlas_data.rs"
+visibility = "pub(crate)"
+
+[[native.module]]
+id = "kotost_skilltree"
+file = "crates/horizon-client/src/game.rs"
+name = "kotost_skilltree"
+source = "src/kotost_skilltree.rs"
+visibility = "pub(crate)"
+
+[[native.module]]
+id = "kst_types"
+file = "crates/horizon-client/src/game.rs"
+name = "kst_types"
+source = "src/kst_types.rs"
+visibility = "pub(crate)"
+
+[[native.module]]
+id = "kst_server"
+file = "crates/horizon-client/src/game.rs"
+name = "kst_server"
+source = "src/kst_server.rs"
+visibility = "pub(crate)"
+
+[[native.module]]
+id = "kst_reads"
+file = "crates/horizon-client/src/game.rs"
+name = "kst_reads"
+source = "src/kst_reads.rs"
+visibility = "pub(crate)"
+
+[[native.module]]
+id = "kst_ui"
+file = "crates/horizon-client/src/game.rs"
+name = "kst_ui"
+source = "src/kst_ui.rs"
+visibility = "pub(crate)"
+
+[[native.module]]
+id = "kst_player"
+file = "crates/horizon-client/src/game.rs"
+name = "kst_player"
+source = "src/kst_player.rs"
+visibility = "pub(crate)"
+
+[[native.module]]
+id = "kst_inventory"
+file = "crates/horizon-client/src/game/modding/native_inventories.rs"
+name = "kst_inventory"
+source = "src/kst_inventory.rs"
+visibility = "pub(crate)"
+
+[[native.module]]
+id = "kst_net"
+file = "crates/horizon-client/src/game.rs"
+name = "kst_net"
+source = "src/kst_net.rs"
+visibility = "pub(crate)"
+
+[[native.mixin]]
+id = "server_tick"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_server_tick"
+kind = "HEAD"
+helper = "src/mixins/server_tick.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "phase", ty = "crate::game::kst_types::ServerTickPhase", value = "phase" },
+]
+
+[[native.mixin]]
+id = "render"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_screen_render_post"
+kind = "HEAD"
+helper = "src/mixins/render.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+  { name = "batch", ty = "&mut HudBatch", value = "&mut *draw" },
+  { name = "screen", ty = "&crate::game::kst_types::NativeScreenView<'_>", value = "screen" },
+]
+
+[[native.mixin]]
+id = "press"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_screen_mouse_button_pressed_pre"
+kind = "HEAD"
+helper = "src/mixins/press.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+  { name = "screen", ty = "&crate::game::kst_types::NativeScreenView<'_>", value = "screen" },
+  { name = "button", ty = "i32", value = "button" },
+  { name = "canceled", ty = "&mut bool", value = "&mut *canceled" },
+]
+
+[[native.mixin]]
+id = "release"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_screen_mouse_button_released_pre"
+kind = "HEAD"
+helper = "src/mixins/release.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+  { name = "screen", ty = "&crate::game::kst_types::NativeScreenView<'_>", value = "screen" },
+  { name = "canceled", ty = "&mut bool", value = "&mut *canceled" },
+]
+
+[[native.mixin]]
+id = "scroll"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_screen_mouse_scrolled_pre"
+kind = "HEAD"
+helper = "src/mixins/scroll.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+  { name = "screen", ty = "&crate::game::kst_types::NativeScreenView<'_>", value = "screen" },
+  { name = "scroll", ty = "[f64; 2]", value = "scroll" },
+  { name = "canceled", ty = "&mut bool", value = "&mut *canceled" },
+]
+
+[[native.mixin]]
+id = "screen_key"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_screen_key_pressed_pre"
+kind = "HEAD"
+helper = "src/mixins/screen_key.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+  { name = "screen", ty = "&crate::game::kst_types::NativeScreenView<'_>", value = "screen" },
+  { name = "key", ty = "&str", value = "key" },
+  { name = "canceled", ty = "&mut bool", value = "&mut *canceled" },
+]
+
+[[native.mixin]]
+id = "commands"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_register_commands"
+kind = "HEAD"
+helper = "src/mixins/commands.rs"
+bindings = [
+  { name = "commands", ty = "&mut Vec<crate::game::kst_types::NativeCommand>", value = "&mut *commands" },
+]
+
+[[native.mixin]]
+id = "fish"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_player_fish"
+kind = "HEAD"
+helper = "src/mixins/fish.rs"
+bindings = [
+  { name = "player", ty = "u128", value = "player" },
+  { name = "state", ty = "i32", value = "state" },
+]
+
+[[native.mixin]]
+id = "brewed"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_brewing_complete"
+kind = "HEAD"
+helper = "src/mixins/brewed.rs"
+bindings = [
+  { name = "pos", ty = "[i32; 3]", value = "pos" },
+]
+
+[[native.mixin]]
+id = "pickup_arrow"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_player_pickup_arrow"
+kind = "HEAD"
+helper = "src/mixins/pickup_arrow.rs"
+bindings = [
+  { name = "player", ty = "u128", value = "player" },
+  { name = "item", ty = "&str", value = "item" },
+]
+
+[[native.mixin]]
+id = "item_spawn"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_item_spawn"
+kind = "HEAD"
+helper = "src/mixins/item_spawn.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "item", ty = "&str", value = "item" },
+  { name = "count", ty = "i32", value = "count" },
+]
+
+[[native.mixin]]
+id = "bred"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_entity_breed"
+kind = "HEAD"
+helper = "src/mixins/bred.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "parent", ty = "u32", value = "parent" },
+]
+
+[[native.mixin]]
+id = "smelt"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_furnace_smelt"
+kind = "HEAD"
+helper = "src/mixins/smelt.rs"
+bindings = [
+  { name = "pos", ty = "[i32; 3]", value = "pos" },
+  { name = "result", ty = "&str", value = "result" },
+]
+
+[[native.mixin]]
+id = "enchanted"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_enchant_item"
+kind = "HEAD"
+helper = "src/mixins/enchanted.rs"
+bindings = [
+  { name = "player", ty = "u128", value = "player" },
+  { name = "levels", ty = "i32", value = "levels" },
+]
+
+[[native.mixin]]
+id = "prepare_enchant"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_prepare_item_enchant"
+kind = "HEAD"
+helper = "src/mixins/prepare_enchant.rs"
+bindings = [
+  { name = "player", ty = "u128", value = "player" },
+  { name = "costs", ty = "&mut [i32; 3]", value = "&mut *costs" },
+]
+
+[[native.mixin]]
+id = "prepare_craft"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_prepare_item_craft"
+kind = "HEAD"
+helper = "src/mixins/prepare_craft.rs"
+bindings = [
+  { name = "player", ty = "u128", value = "player" },
+  { name = "result", ty = "&mut Option<horizon_client::items::ItemStack>", value = "&mut *result" },
+]
+
+[[native.mixin]]
+id = "tooltip"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_tooltip"
+kind = "HEAD"
+helper = "src/mixins/tooltip.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+  { name = "stack", ty = "&horizon_client::items::ItemStack", value = "stack" },
+  { name = "lines", ty = "&mut Vec<(horizon_client::text::Text, u32)>", value = "&mut *lines" },
+]
+
+[[native.mixin]]
+id = "used"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_living_entity_use_item_finish"
+kind = "HEAD"
+helper = "src/mixins/used.rs"
+bindings = [
+  { name = "stack", ty = "&horizon_client::items::ItemStack", value = "stack" },
+  { name = "entity", ty = "Option<i32>", value = "entity" },
+]
+
+[[native.mixin]]
+id = "joined"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_player_logged_in"
+kind = "HEAD"
+helper = "src/mixins/joined.rs"
+bindings = [
+  { name = "player", ty = "u128", value = "player" },
+]
+
+[[native.mixin]]
+id = "respawned"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_player_respawned"
+kind = "HEAD"
+helper = "src/mixins/respawned.rs"
+bindings = [
+  { name = "player", ty = "u128", value = "player" },
+]
+
+[[native.mixin]]
+id = "container"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_player_container_open"
+kind = "HEAD"
+helper = "src/mixins/container.rs"
+bindings = [
+  { name = "player", ty = "u128", value = "player" },
+  { name = "menu", ty = "&str", value = "menu" },
+  { name = "pos", ty = "Option<[i32; 3]>", value = "pos" },
+]
+
+[[native.mixin]]
+id = "mob_killed"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_mob_killed"
+kind = "HEAD"
+helper = "src/mixins/mob_killed.rs"
+bindings = [
+  { name = "player", ty = "u128", value = "player" },
+  { name = "kind", ty = "&str", value = "kind" },
+]
+
+[[native.mixin]]
+id = "loot_drops"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_loot_drops"
+kind = "HEAD"
+helper = "src/mixins/loot_drops.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+  { name = "context", ty = "&crate::game::kst_types::NativeLootDrops<'_>", value = "context" },
+  { name = "drops", ty = "&mut Vec<horizon_client::items::ItemStack>", value = "&mut *drops" },
+]
+
+[[native.mixin]]
+id = "food"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_food_level_changed"
+kind = "HEAD"
+helper = "src/mixins/food.rs"
+bindings = [
+  { name = "player", ty = "u128", value = "player" },
+  { name = "from", ty = "i32", value = "from" },
+  { name = "to", ty = "&mut i32", value = "&mut *to" },
+  { name = "cancel", ty = "&mut bool", value = "&mut *cancel" },
+]
+
+[[native.mixin]]
+id = "tick"
+target = "horizon_client::game::native_hooks::client_tick_pre::Game<'_>::native_client_tick_pre"
+kind = "HEAD"
+helper = "src/mixins/tick.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "crafted"
+target = "horizon_client::game::native_hooks::item_crafted::Game<'_>::native_item_crafted"
+kind = "HEAD"
+helper = "src/mixins/crafted.rs"
+bindings = [
+  { name = "player", ty = "u128", value = "player" },
+  { name = "stack", ty = "&horizon_client::items::ItemStack", value = "stack" },
+]
+
+[[native.mixin]]
+id = "get_projectile"
+target = "horizon_client::game::native_hooks::living_get_projectile::Game<'_>::native_living_get_projectile"
+kind = "HEAD"
+helper = "src/mixins/get_projectile.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+  { name = "player", ty = "Option<u128>", value = "player" },
+  { name = "weapon", ty = "&horizon_client::items::ItemStack", value = "weapon" },
+  { name = "projectile", ty = "&mut Option<horizon_client::items::ItemStack>", value = "&mut *projectile" },
+]
+
+[[native.mixin]]
+id = "flush_progress"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_server_stopping"
+kind = "HEAD"
+helper = "src/mixins/flush_progress.rs"
+bindings = [
+
+]
+
+[[native.mixin]]
+id = "command"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_run_mod_command"
+kind = "HEAD"
+helper = "src/mixins/command.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "command", ty = "&CommandInvocation", value = "command" },
+  { name = "ran", ty = "&mut bool", value = "&mut *ran" },
+]
+
+[[native.mixin]]
+id = "key"
+target = "horizon_client::game::native_hooks::input_key::Game<'_>::native_input_key"
+kind = "HEAD"
+helper = "src/mixins/key.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "key", ty = "&str", value = "key" },
+  { name = "action", ty = "mod_api::KeyAction", value = "action" },
+]
+
+[[native.mixin]]
+id = "incoming"
+target = "horizon_client::game::native_hooks::base::HitLevel<'_>::native_living_incoming_damage"
+kind = "MODIFY_ARG"
+helper = "src/mixins/incoming.rs"
+selector = "self.fire_living_incoming_damage"
+argument = 0
+require = 1
+ordinal = 0
+bindings = [
+  { name = "call", ty = "mod_api::__private::LivingIncomingDamageCall<'_>", value = "$value" },
+]
+
+[[native.mixin]]
+id = "anvil_post"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_anvil_craft_post"
+kind = "HEAD"
+helper = "src/mixins/anvil_post.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "player", ty = "u128", value = "player" },
+  { name = "craft", ty = "&mod_api::item::menu::AnvilCraft", value = "craft" },
+]
+
+[[native.mixin]]
+id = "anvil"
+target = "horizon_client::game::api_values::super::Game<'_>::api_anvil_update"
+kind = "HEAD"
+helper = "src/mixins/anvil.rs"
+bindings = [
+  { name = "player", ty = "u128", value = "player" },
+  { name = "value", ty = "&mut crate::menu::AnvilUpdate", value = "&mut *value" },
+]
+
+[[native.mixin]]
+id = "use_item"
+target = "horizon_client::game::native_hooks::block_use_item_on::Game<'_>::native_use_item_on"
+kind = "HEAD"
+helper = "src/mixins/use_item.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "click", ty = "&BlockClick<'_>", value = "click" },
+]
+
+[[native.mixin]]
+id = "hud"
+target = "horizon_client::game::extras::Game<'_>::draw_extras"
+kind = "HEAD"
+helper = "src/mixins/hud.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "batch", ty = "&mut horizon_client::hud::HudBatch", value = "&mut *batch" },
+]
+
+[[native.mixin]]
+id = "from_server"
+target = "horizon_client::game::native_hooks::Game<'_>::observe_client_packet"
+kind = "HEAD"
+helper = "src/mixins/from_server.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "packet", ty = "&horizon_protocol::packets::play::Clientbound", value = "packet" },
+]
+
+[[native.mixin]]
+id = "from_client"
+target = "horizon_client::game::lan_actions::packets::Game<'_>::lan_guest_packet"
+kind = "HEAD"
+helper = "src/mixins/from_client.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "conn", ty = "u32", value = "conn" },
+  { name = "packet", ty = "&S", value = "&packet" },
+]
+
+[[native.mixin]]
+id = "heal_tick"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_apply_effect_tick"
+kind = "HEAD"
+helper = "src/mixins/heal_tick.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+  { name = "call", ty = "&mod_api::__private::ApplyEffectTickCall<'_>", value = "&call" },
+]
+
+[[native.mixin]]
+id = "target"
+target = "horizon_client::game::native_hooks::living_change_target::NativeHookHost<'_>::native_living_change_target"
+kind = "MODIFY_ARG"
+helper = "src/mixins/target.rs"
+selector = "self.fire_living_change_target"
+argument = 0
+require = 1
+ordinal = 0
+bindings = [
+  { name = "call", ty = "mod_api::__private::LivingChangeTargetCall<'_>", value = "$value" },
+]
+
+[[native.mixin]]
+id = "bow"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_arrow_loose"
+kind = "HEAD"
+helper = "src/mixins/bow.rs"
+bindings = [
+  { name = "stack", ty = "&horizon_client::items::ItemStack", value = "stack" },
+  { name = "charge", ty = "&mut i32", value = "&mut *charge" },
+]
+
+[[native.mixin]]
+id = "shot"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_entity_shoot_bow"
+kind = "HEAD"
+helper = "src/mixins/shot.rs"
+bindings = [
+  { name = "player", ty = "u128", value = "player" },
+]
+
+[[native.mixin]]
+id = "charge"
+target = "horizon_client::game::crossbow::Game<'_>::charge_ticks"
+kind = "RETURN"
+helper = "src/mixins/charge.rs"
+bindings = [
+  { name = "stack", ty = "&horizon_client::items::ItemStack", value = "stack" },
+  { name = "vanilla", ty = "u32", value = "$value" },
+]
+
+[[native.mixin]]
+id = "placed"
+target = "horizon_client::game::wither::Game<'_>::check_wither_spawn"
+kind = "HEAD"
+helper = "src/mixins/placed.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "placed", ty = "[i32; 3]", value = "placed" },
+]
+
+[[native.mixin]]
+id = "mining"
+target = "horizon_client::game::hand::Game<'_>::destroy_progress"
+kind = "RETURN"
+helper = "src/mixins/mining.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "&*self" },
+  { name = "pos", ty = "[i32; 3]", value = "pos" },
+  { name = "value", ty = "f32", value = "$value" },
+]
+
+[[native.mixin]]
+id = "durability"
+target = "horizon_client::game::enchant_effects::Game<'_>::wear"
+kind = "RETURN"
+helper = "src/mixins/durability.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "stack", ty = "&horizon_client::items::ItemStack", value = "stack" },
+  { name = "loss", ty = "u32", value = "$value" },
+]
+
+[[native.mixin]]
+id = "ore_xp"
+target = "horizon_client::game::spill::GameLevel<'_>::block_drops_ready"
+kind = "RETURN"
+helper = "src/mixins/ore_xp.rs"
+bindings = [
+  { name = "pos", ty = "BlockPos", value = "pos" },
+  { name = "value", ty = "BlockDrops", value = "$value" },
+]
+
+[[native.mixin]]
+id = "enchant"
+target = "horizon_client::game::lan_stations::Game<'_>::lan_enchant"
+kind = "MODIFY_EXPRESSION_VALUE"
+helper = "src/mixins/enchant.rs"
+selector = "self.table_enchant(seed, button, gs.menu.data[button], &item)"
+require = 1
+ordinal = 0
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "&*self" },
+  { name = "gi", ty = "usize", value = "gi" },
+  { name = "result", ty = "Option<horizon_client::items::ItemStack>", value = "$value" },
+]
+
+[[native.mixin]]
+id = "splash_effects"
+target = "horizon_client::game::potions::Game<'_>::use_potion_item"
+kind = "MODIFY_ARG"
+helper = "src/mixins/splash_effects.rs"
+selector = "thrown_projectile"
+argument = 0
+require = 1
+ordinal = 0
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "&*self" },
+  { name = "item", ty = "horizon_client::items::ItemStack", value = "$value" },
+]
